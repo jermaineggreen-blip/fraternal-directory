@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-27",
+ "updated": "2026-11-28",
  "demo": false,
  "real": 12,
  "listings": [
@@ -83,7 +83,9 @@
    "state": "SC",
    "tier": "Featured",
    "bio": "",
-   "available": [],
+   "available": [
+    "Networking"
+   ],
    "photo": "",
    "verified": true,
    "referral": false,
@@ -116,7 +118,9 @@
    "state": "GA",
    "tier": "Member",
    "bio": "",
-   "available": [],
+   "available": [
+    "Networking"
+   ],
    "photo": "",
    "verified": true,
    "referral": false,
