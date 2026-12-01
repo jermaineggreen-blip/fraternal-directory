@@ -965,7 +965,7 @@ document.addEventListener('input',e=>{if(e.target&&e.target.classList&&e.target.
 document.addEventListener('change',e=>{if(e.target&&e.target.classList&&e.target.classList.contains('has-err'))clearErr();});
 
 // B8-T1: current legal page versions. Update this line whenever terms.html or privacy.html changes.
-const LEGAL_VERSIONS='Terms v2026-11-27, Privacy v2026-11-22';
+const LEGAL_VERSIONS='Terms v2026-12-01, Privacy v2026-11-22';
 
 // ── VALIDATE ──────────────────────────────────────────────────────────────
 // B2-T3 (Nov 27, 2026): same rules the sign-up Zap and Airtable expect, checked before anything is sent.
@@ -1330,20 +1330,17 @@ function resetFocalBtns(key){
 // ── PRICING ───────────────────────────────────────────────────────────────
 // Set FOUNDING_OPEN=false once the first 100 business listings are sold.
 const FOUNDING_OPEN=true;
-const PRICES={member:25,business:FOUNDING_OPEN?50:75,featured:99};
-// Charter period: Member listings are free through this date, then renew at the Member price.
+const PRICES={member:0,business:FOUNDING_OPEN?50:75,featured:99};
+// Member listings are free, always (Jermaine, Dec 1, 2026). Other tiers: founding sign-ups through CHARTER_END are free for 1 year from approval.
 const CHARTER_END_ISO='2027-03-31', CHARTER_END_TXT='March 31, 2027';
 function charterOpen(){return new Date()<=new Date(CHARTER_END_ISO+'T23:59:59');}
+function isMemberFree(t){return t==='member';}
 // While prices are hidden (FVD_SHOW_PRICES=false) every listing type is a free charter listing.
-function isCharter(t){return (t==='member'||!FVD_SHOW_PRICES)&&charterOpen();}
+function isCharter(t){return isMemberFree(t)||(!FVD_SHOW_PRICES&&charterOpen());}
 document.addEventListener('DOMContentLoaded',function(){
   var o=document.getElementById('biz-price-old');if(o&&!FOUNDING_OPEN)o.style.display='none';
-  if(!charterOpen()){
-    var mp=document.getElementById('member-price');if(mp)mp.innerHTML='$25<span style="font-size:12px;font-weight:400;color:#9CA3AF">/yr</span>';
-    var md=document.getElementById('member-desc');if(md)md.innerHTML='&#10003; Verified Member badge with your trade, city and organization<br>&#10003; Search and request quotes from every business<br>&#10003; We tell you when someone wants to hire you (your email and phone stay hidden)';
-  }
 });
-function tierPrice(t){return PRICES[t]||25;}
+function tierPrice(t){return t==='member'?0:(PRICES[t]||25);}
 function tierName(t){return t==='featured'?'Business Elite':t==='business'?'Business':'Member';}
 // NOTE: this label is what gets sent to Zapier/Airtable. Do not edit it; it must keep matching the Airtable tier choices.
 function tierLabelFull(t){
@@ -1398,7 +1395,7 @@ function renderContrib(){
   $('contrib-body').innerHTML=`
     <div class="c-row"><span>${tierIcon} ${tierLabel}</span><span class="val" style="font-weight:600">${FVD_SHOW_PRICES?fmt(price)+'/yr':'Free'}</span></div>
     <div class="c-divider"></div>
-    <div class="c-row total"><span>Your annual fee</span><span class="val">${isCharter(S.listingTier)?(FVD_SHOW_PRICES?'$0 for your first year after approval, then '+fmt(price)+'/yr':'Free for 1 year from approval'):fmt(price)+'/yr'}</span></div>
+    <div class="c-row total"><span>Your annual fee</span><span class="val">${isMemberFree(S.listingTier)?'Free, always':isCharter(S.listingTier)?(FVD_SHOW_PRICES?'$0 for your first year after approval, then '+fmt(price)+'/yr':'Free for 1 year from approval'):fmt(price)+'/yr'}</span></div>
     <div class="contrib-note">${SUPPORT_TXT}</div>
   `;
 }
@@ -1574,7 +1571,7 @@ function setVouchType(){const sec=vouchType()==='secretary';
 
 // Invite link (added Nov 22, 2026). Uses the phone's share sheet when available, otherwise copies the link.
 const INVITE_URL='https://jermaineggreen-blip.github.io/fraternal-directory/index.html';
-const INVITE_TXT='Are you a member? List your trade or business on the Fraternal Vocational Directory so we can hire each other first. Join by March 31, 2027 and your listing is free for a full year after you are approved: ';
+const INVITE_TXT='Are you a member? List your trade or business on the Fraternal Vocational Directory so we can hire each other first. Member listings are always free, and business listings are free for a full year if you join by March 31, 2027: ';
 function inviteMembers(){
   const note=$('invite-note');
   if(navigator.share){navigator.share({title:'Fraternal Vocational Directory',text:INVITE_TXT,url:INVITE_URL}).catch(()=>{});return;}
@@ -1597,8 +1594,12 @@ function showConfirmation(){
     +(S.duesCardBase64?' Your dues card photo is kept private and deleted as soon as you are verified.'
       :S.vouchRequested?' We are emailing '+(S.vouchType==='secretary'?'your chapter secretary, ':'')+'<strong>'+eh(S.voucherName)+'</strong> to confirm your membership. If they can&rsquo;t confirm, we&rsquo;ll ask for your dues card.'
       :' Because no dues card was uploaded, we may contact you for extra verification. Listings we cannot verify may be removed.')+'<br>';
-  if(charter){
+  if(isMemberFree(S.listingTier)){
     $('confirm-steps').innerHTML='<strong>What happens next:</strong><br>'+step1
+      +'\u2461 Once approved, your Member listing goes live. <strong>Member listings are free, always.</strong> Nothing is due now or later.<br>'
+      +'\u2462 '+SUPPORT_TXT;
+  } else if(charter){
+    $('confirm-steps').innerHTML.innerHTML='<strong>What happens next:</strong><br>'+step1
       +'\u2461 Once approved, your listing goes live <strong>free for one full year from your approval date</strong> as a founding member. No payment is needed now.<br>'
       +'\u2462 Before the charter period ends we will email you about '+(FVD_SHOW_PRICES?'renewing at <strong>$'+price+'/year</strong>':'your renewal options')+'.<br>'
       +'\u2463 '+SUPPORT_TXT;
