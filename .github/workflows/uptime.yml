@@ -1,0 +1,62 @@
+# B11-T1 (Dec 2, 2026): free uptime check. Twice a day it checks the public site, the directory data,
+# and the sign-up form's Zapier receiver. Any failure emails Jermaine through the FVD alert workflow
+# (secret FVD_FAILURE_HOOK, kind=uptime). Changes nothing on the site.
+name: Uptime check
+
+on:
+  schedule:
+    - cron: "17 13,20 * * *"   # about 8:17 AM and 3:17 PM ET (GitHub may run it late)
+  workflow_dispatch:
+    inputs:
+      test_failure:
+        description: "Force a failure to test the alert email"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Run checks
+        id: checks
+        env:
+          SITE: https://www.fraternalvocationaldirectory.com
+          SIGNUP_HOOK: https://hooks.zapier.com/hooks/catch/23900090/CnLybFy4NsGlMxlOY/
+          TEST_FAILURE: ${{ inputs.test_failure }}
+        run: |
+          failed=""
+          if [ "$TEST_FAILURE" = "true" ]; then SITE="https://www.fraternalvocationaldirectory.com/this-page-does-not-exist-test"; fi
+
+          # site: home page loads and shows the directory name
+          if ! curl -fsSL -m 20 "$SITE/" | grep -q "Fraternal Vocational Directory"; then failed="$failed site"; fi
+
+          # directory: page loads and listings.json is valid with at least one listing
+          if ! curl -fsSL -m 20 "$SITE/directory.html" -o /dev/null; then failed="$failed directory"; fi
+          if ! curl -fsSL -m 20 "$SITE/listings.json" | python3 -c "import sys,json; d=json.load(sys.stdin); assert len(d.get('listings',[]))>0"; then
+            case "$failed" in *directory*) ;; *) failed="$failed directory";; esac
+          fi
+
+          # signup: the Zapier receiver accepts a post. An empty health-check body is skipped by the
+          # workflow (no record, no email) because it has no name or email.
+          code=$(curl -s -m 20 -o /dev/null -w "%{http_code}" -X POST "$SIGNUP_HOOK" \
+            -H "Content-Type: text/plain" -d '{"healthcheck":true}')
+          if [ "$code" != "200" ]; then failed="$failed signup"; fi
+
+          failed=$(echo $failed | sed 's/ /, /g')
+          echo "failed=$failed" >> "$GITHUB_OUTPUT"
+          if [ -n "$failed" ]; then echo "FAILED: $failed"; exit 1; fi
+          echo "All checks passed."
+
+      - name: Email Jermaine if anything failed
+        if: ${{ failure() }}
+        env:
+          HOOK: ${{ secrets.FVD_FAILURE_HOOK }}
+          FAILED: ${{ steps.checks.outputs.failed }}
+        run: |
+          if [ -z "$HOOK" ]; then echo "FVD_FAILURE_HOOK secret not set; no email sent."; exit 0; fi
+          curl -sS -m 20 -X POST "$HOOK" -H "Content-Type: application/json" \
+            -d "{\"run_id\":\"${{ github.run_id }}\",\"event\":\"${{ github.event_name }}\",\"kind\":\"uptime\",\"failed\":\"${FAILED:-unknown}\"}" || true
