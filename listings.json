@@ -1,7 +1,7 @@
 {
- "updated": "2026-11-28",
+ "updated": "2026-12-02",
  "demo": false,
- "real": 12,
+ "real": 13,
  "listings": [
   {
    "id": "recKQGsPeRrvlreYu",
@@ -67,6 +67,38 @@
    "website": "Tropical Dream Travel.com",
    "mobile": true,
    "logo": "",
+   "bizPhoto": ""
+  },
+  {
+   "id": "recSDDGwvNgoXkBgP",
+   "first": "Alvino",
+   "last": "Smith",
+   "org": "AEAONMS",
+   "orgs": [],
+   "chapter": "Nabbar Temple No. 128",
+   "category": "Automotive",
+   "title": "Roadside Assistance Provider",
+   "years": "1\u20135",
+   "city": "Atlanta",
+   "state": "GA",
+   "tier": "Featured",
+   "bio": "We provide fast, reliable, and professional mobile automotive locksmith services throughout Metro Atlanta and surrounding areas. We come to you for car key replacement",
+   "available": [
+    "Hire / Referrals",
+    "Networking"
+   ],
+   "photo": "img/recSDDGwvNgoXkBgP-photo-e9115c73.jpg",
+   "verified": true,
+   "referral": false,
+   "officer": false,
+   "charter": true,
+   "elite": true,
+   "business": "KIZER AUTO GROUP AUTO LOCKSMITH",
+   "phone": "[removed]",
+   "email": "as@kizerautogroup.com",
+   "website": "https://www.kizerautogroupautolocksmith.com",
+   "mobile": false,
+   "logo": "img/recSDDGwvNgoXkBgP-logo-ca6596d6.png",
    "bizPhoto": ""
   },
   {
