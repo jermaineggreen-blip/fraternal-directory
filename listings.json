@@ -1,7 +1,7 @@
 {
  "updated": "2026-12-02",
  "demo": false,
- "real": 13,
+ "real": 14,
  "listings": [
   {
    "id": "recKQGsPeRrvlreYu",
@@ -276,6 +276,36 @@
     "Networking"
    ],
    "photo": "img/recKW7PRpPyzTK63m-photo-b93a9d53.jpg",
+   "verified": true,
+   "referral": false,
+   "officer": false,
+   "charter": true,
+   "elite": false,
+   "business": "",
+   "phone": "",
+   "email": "",
+   "website": "",
+   "mobile": false
+  },
+  {
+   "id": "reciIYGdsBuCRdftS",
+   "first": "Gary",
+   "last": "Heyward",
+   "org": "Omega Psi Phi Fraternity, Inc.",
+   "orgs": [],
+   "chapter": "Epsilon Omega Chapter",
+   "category": "Education & Academia",
+   "title": "School Principal / Administrator",
+   "years": "20+",
+   "city": "Rock Hill",
+   "state": "SC",
+   "tier": "Member",
+   "bio": "I have certification in the areas of Special Education- Learning Disabilities, Educational Leadership and Educational Administration.",
+   "available": [
+    "Speaking / Teaching",
+    "Networking"
+   ],
+   "photo": "img/reciIYGdsBuCRdftS-photo-1a15af1e.jpg",
    "verified": true,
    "referral": false,
    "officer": false,
