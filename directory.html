@@ -121,7 +121,8 @@ footer a{color:var(--primary)}
 .qform button.act{width:100%;margin-top:12px;cursor:pointer;font:inherit;font-weight:700}
 .qdone{background:#DCFCE7;color:#166534;border-radius:10px;padding:14px;font-size:14px;line-height:1.5;margin-top:18px}
 .tier.feat{background:var(--accent);color:var(--primary)}
-.card.feat{border:2px solid var(--accent);box-shadow:0 4px 16px rgba(201,162,39,.18)}
+.card[data-oc]{border-top:5px solid var(--oc)}.card[data-oc] .av{background:var(--oc);box-shadow:0 0 0 2px var(--oa)}.card[data-oc] .org.p{border-color:var(--oc);color:var(--oc)}
+.card.feat{border:2px solid var(--accent);box-shadow:0 4px 16px rgba(201,162,39,.18)}.card.feat[data-oc]{border-top:5px solid var(--oc)}
 .badges{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
 .bdg{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;white-space:nowrap}
 .bdg.v{background:#DCFCE7;color:#166534}
@@ -282,10 +283,33 @@ function reportHref(l){
   return 'mailto:fraternalvocationaldirectory@gmail.com?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body);
 }
 
+// Organization colors on each card (Jermaine, Dec 2, 2026): stripe, avatar and primary-org chip use the member's
+// primary organization colors. Same colors as the sign-up form. Colors only: no letters, crests or emblems, no endorsement.
+const ORG_COLORS = [
+  [/daughters of aeaonms/i, '#1B4D1B', '#FFD700'],
+  [/aeaonms|shrine/i, '#1B4D1B', '#FFD700'],
+  [/alpha phi alpha/i, '#1A1A1A', '#C89B2A'],
+  [/alpha kappa alpha/i, '#006B3C', '#E8A0B4'],
+  [/kappa alpha psi/i, '#8B0000', '#F0E6C8'],
+  [/omega psi phi/i, '#4B0082', '#FFD700'],
+  [/delta sigma theta/i, '#8B0000', '#C8C8C8'],
+  [/phi beta sigma/i, '#003087', '#C8C8C8'],
+  [/zeta phi beta/i, '#003087', '#C8C8C8'],
+  [/sigma gamma rho/i, '#1565C0', '#FFD700'],
+  [/iota phi theta/i, '#6B3A2A', '#D4AF37'],
+  [/eastern star/i, '#8B0000', '#C8C8C8'],
+  [/prince hall|mason/i, '#1F4788', '#CC9900'],
+];
+function orgColors(l){
+  const o = l.org || '';
+  const m = ORG_COLORS.find(r => r[0].test(o));
+  return m ? ` data-oc style="--oc:${m[1]};--oa:${m[2]}"` : '';
+}
+
 function card(l){
   const biz = isBiz(l);
   const feat = !l.sample && isFeat(l);
-  return `<button class="card${feat ? ' feat' : ''}" type="button" data-id="${esc(l.id)}">
+  return `<button class="card${feat ? ' feat' : ''}" type="button" data-id="${esc(l.id)}"${orgColors(l)}>
     <div class="top">${avatar(l)}
       <div class="who"><h3>${esc(l.first)} ${esc(l.last)}</h3><div class="t">${esc(l.title)}</div><div class="loc">${esc(loc(l))}${l.years ? ` · ${esc(l.years)} yrs` : ''}</div>${badges(l)}</div>
       ${l.sample ? '' : biz ? (isFeat(l) ? '<span class="tier feat">&#9733; Elite</span>' : '<span class="tier">Business</span>') : isFeat(l) ? '<span class="tier feat">&#9733; Elite Member</span>' : ''}
