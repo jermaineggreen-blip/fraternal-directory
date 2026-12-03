@@ -87,7 +87,7 @@ let view = 'form', orgs = [], ready = false;
 // Read the real organization list from the live form so this page never drifts from it.
 const probe = document.createElement('iframe');
 probe.className = 'hide';
-probe.src = 'index.html';
+probe.src = 'join.html';
 probe.onload = () => {
   const w = probe.contentWindow;
   orgs = w.eval('ALL_ORGS.map(o=>({value:o.value,label:o.label,primary:o.primary,accent:o.accent,short:o.short,nameOnly:!!o.nameOnly,brand:o.brand||null}))');
@@ -123,7 +123,7 @@ function show(v) {
   $('stepWrap').classList.toggle('hide', v !== 'form');
   $('vouchWrap').classList.toggle('hide', v !== 'form');
   note.textContent = NOTES[v]; note.style.display = 'block';
-  const src = { form: 'index.html', listing: 'directory.html', directory: 'directory.html',
+  const src = { form: 'join.html', listing: 'directory.html', directory: 'directory.html',
     review: 'review.html?r=recPREVIEW00000AA&k=preview-only-key-0000&n=Sample%20Member',
     vouch: 'vouch.html?v=recPREVIEW00000AA&k=preview-only-key-0000&n=Jordan%20Member&o=AEAONMS' }[v];
   frame.onload = () => { stub(frame.contentWindow); hookAdmin(frame.contentWindow); apply(); };

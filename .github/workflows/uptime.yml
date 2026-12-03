@@ -36,6 +36,8 @@ jobs:
 
           # directory: page loads and listings.json is valid with at least one listing
           if ! curl -fsSL -m 20 "$SITE/directory.html" -o /dev/null; then failed="$failed directory"; fi
+          # sign-up form moved to join.html (Dec 2, 2026)
+          if ! curl -fsSL -m 20 "$SITE/join.html" | grep -q "Member Listing Form"; then failed="$failed join"; fi
           if ! curl -fsSL -m 20 "$SITE/listings.json" | python3 -c "import sys,json; d=json.load(sys.stdin); assert len(d.get('listings',[]))>0"; then
             case "$failed" in *directory*) ;; *) failed="$failed directory";; esac
           fi

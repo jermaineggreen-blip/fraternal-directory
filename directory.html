@@ -166,7 +166,7 @@ if(!FVD_SHOW_PRICES)document.documentElement.className+=' noprice';
     <div class="bar">
       <img class="badge seal" src="brand/fvd-seal-512.jpg" alt="Fraternal Vocational Directory official seal">
       <div class="brand"><div class="eyebrow">Fraternal Vocational Directory</div><h1>Member Directory</h1></div>
-      <a class="join" href="index.html">Get Listed</a>
+      <a class="join" href="join.html">Get Listed</a>
     </div>
     <div class="hero">
       <h2>Do business with the people you call family.</h2>
@@ -194,7 +194,7 @@ if(!FVD_SHOW_PRICES)document.documentElement.className+=' noprice';
     <button class="pt tt" type="button" data-type="biz"><b>Businesses</b><span class="pp" id="cBiz">0</span><small>Call, email, visit the website or request a quote directly.</small></button>
     <button class="pt feat tt" type="button" data-type="elite"><b>&#9733; Business Elite</b><span class="pp" id="cElite">0</span><small>Top-rated spot in every trade. First to get referrals.</small></button>
   </div>
-  <div class="pnote" id="tNote">Showing everyone. <a href="index.html" style="color:#1F4788;font-weight:600">Get listed: join free or list your business</a></div>
+  <div class="pnote" id="tNote">Showing everyone. <a href="join.html" style="color:#1F4788;font-weight:600">Get listed: join free or list your business</a></div>
 </div>
 </div>
 <div class="searchbox">
@@ -239,7 +239,7 @@ if(!FVD_SHOW_PRICES)document.documentElement.className+=' noprice';
 </section>
 
 <footer>
-  <div class="wrap">Fraternal Vocational Directory · A program of Greenway International, Inc., a 501(c)(3) nonprofit · <a href="index.html">List your profession or business</a><br><span id="upd"></span></div>
+  <div class="wrap">Fraternal Vocational Directory · A program of Greenway International, Inc., a 501(c)(3) nonprofit · <a href="join.html">List your profession or business</a><br><span id="upd"></span></div>
 </footer>
 
 <div class="scrim" id="scrim" role="dialog" aria-modal="true" aria-labelledby="dName">
@@ -338,14 +338,14 @@ function render(){
     return true;
   });
   $('grid').innerHTML = list.length ? list.map(card).join('') :
-    `<div class="empty"><b>${state.type==='elite'?'No Business Elite listings yet':state.type==='biz'?'No businesses found':'No members found'}</b>${state.type==='elite'||state.type==='biz'?'Be the first in your trade.':'Try a different trade or clear your filters.'}<br><a href="index.html" style="color:var(--primary);font-weight:600;display:inline-block;margin-top:10px">Get Listed</a> &middot; <a href="https://form.jotform.com/263007405643047" target="_blank" rel="noopener" style="color:var(--primary);font-weight:600;display:inline-block;margin-top:10px">Don\'t see your organization? Request it</a></div>`;
+    `<div class="empty"><b>${state.type==='elite'?'No Business Elite listings yet':state.type==='biz'?'No businesses found':'No members found'}</b>${state.type==='elite'||state.type==='biz'?'Be the first in your trade.':'Try a different trade or clear your filters.'}<br><a href="join.html" style="color:var(--primary);font-weight:600;display:inline-block;margin-top:10px">Get Listed</a> &middot; <a href="https://form.jotform.com/263007405643047" target="_blank" rel="noopener" style="color:var(--primary);font-weight:600;display:inline-block;margin-top:10px">Don\'t see your organization? Request it</a></div>`;
   $('count').textContent = `${list.length} ${list.length===1?'listing':'listings'}`;
   const active = state.q||state.cat||state.org||state.city||state.chap||state.type;
   $('clear').hidden = !active;
   ['fCat','fOrg','fCity','fChap'].forEach(id => $(id).classList.toggle('on', !!$(id).value));
   document.querySelectorAll('.pt.tt').forEach(b => b.classList.toggle('on', b.dataset.type === state.type));
   const TN = {member:'Showing members only.', biz:'Showing all businesses (Business and Business Elite).', elite:'Showing Business Elite only.'};
-  $('tNote').innerHTML = (TN[state.type] || 'Showing everyone.') + (state.type ? ' <a href="#" id="tAll" style="color:#1F4788;font-weight:600">Show everyone</a>' : ' <a href="index.html" style="color:#1F4788;font-weight:600">Get listed: join free or list your business</a>');
+  $('tNote').innerHTML = (TN[state.type] || 'Showing everyone.') + (state.type ? ' <a href="#" id="tAll" style="color:#1F4788;font-weight:600">Show everyone</a>' : ' <a href="join.html" style="color:#1F4788;font-weight:600">Get listed: join free or list your business</a>');
   const ta = $('tAll'); if (ta) ta.onclick = e => { e.preventDefault(); state.type=''; render(); };
 }
 
