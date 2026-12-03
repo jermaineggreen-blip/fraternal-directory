@@ -21,8 +21,11 @@ header{background:var(--primary);color:#fff}
 .brand{flex:1;min-width:0}
 .eyebrow{font-size:10px;letter-spacing:.14em;text-transform:uppercase;opacity:.7}
 .brand h1{font:700 18px Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.join{background:var(--accent);color:var(--primary);border:0;border-radius:8px;padding:10px 14px;font-weight:700;font-size:13px;text-decoration:none;white-space:nowrap}
+.join{background:var(--accent);color:var(--primary);border:0;border-radius:10px;padding:13px 20px;font-weight:800;font-size:16px;box-shadow:0 2px 8px rgba(0,0,0,.25);text-decoration:none;white-space:nowrap}
 .join:hover{background:#e0ac10}
+.cta{display:block;max-width:420px;margin:18px auto 4px;text-align:center;background:var(--accent);color:var(--primary);border-radius:12px;padding:16px 20px;font-weight:800;font-size:19px;text-decoration:none;box-shadow:0 3px 12px rgba(0,0,0,.3)}
+.cta small{display:block;font-weight:600;font-size:13px;margin-top:3px}
+.cta:hover{background:#e0ac10}
 .hero{padding:18px 0 26px}
 .hero h2{font:700 26px/1.2 Georgia,serif;max-width:620px}
 .hero p{margin-top:8px;font-size:15px;opacity:.82;max-width:560px;line-height:1.5}
@@ -105,7 +108,7 @@ footer a{color:var(--primary)}
   .stats{grid-template-columns:repeat(2,1fr)}
   .hero h2{font-size:23px}
   .brand h1{font-size:16px}
-  .join{padding:9px 11px;font-size:12px}
+  .join{padding:11px 14px;font-size:15px}
 }
 .reqsec{background:var(--primary);color:#fff;padding:24px 0}.in2{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}.reqsec h3{font:700 19px Georgia,serif;color:#fff}.reqsec p{font-size:14px;opacity:.85;line-height:1.5;max-width:560px;margin-top:4px}.reqbtn{background:var(--accent)!important;border-color:var(--accent)!important;color:var(--primary)!important;white-space:nowrap}
 .bizrow{display:flex;gap:10px;align-items:center}.logo{width:44px;height:44px;border-radius:8px;background:#fff;border:1px solid var(--line);object-fit:contain;padding:3px;flex-shrink:0}
@@ -173,6 +176,7 @@ if(!FVD_SHOW_PRICES)document.documentElement.className+=' noprice';
     <div class="hero">
       <h2>Do business with the people you call family.</h2>
       <p>Find verified members of our fraternal organizations — professionals, tradespeople, and business owners — and keep our dollars in our community.</p>
+      <a class="cta" href="join.html">Get Listed Free &rarr;<small>For members and businesses</small></a>
       <div class="stats">
         <div class="stat"><b id="sMembers">0</b><span id="sMembersL">Verified members</span></div>
         <div class="stat"><b id="sBiz">0</b><span>Businesses</span></div>
@@ -193,7 +197,7 @@ if(!FVD_SHOW_PRICES)document.documentElement.className+=' noprice';
   <div class="psub">Tap one to narrow the list, then search by trade, city or organization.</div>
   <div class="pgrid">
     <button class="pt tt" type="button" data-type="member"><b>Members</b><span class="pp" id="cMem">0</span><small>Verified members by trade. Tap a card to let them know you want to hire them.</small></button>
-    <button class="pt tt" type="button" data-type="biz"><b>Businesses</b><span class="pp" id="cBiz">0</span><small>Call, email, visit the website or request a quote directly.</small></button>
+    <button class="pt tt" type="button" data-type="biz"><b>Businesses</b><span class="pp" id="cBiz">0</span><small>Request a call or a quote, or visit the website.</small></button>
     <button class="pt feat tt" type="button" data-type="elite"><b>&#9733; Business Elite</b><span class="pp" id="cElite">0</span><small>Top-rated spot in every trade. First to get referrals.</small></button>
   </div>
   <div class="pnote" id="tNote">Showing everyone. <a href="join.html" style="color:#1F4788;font-weight:600">Get listed: join free or list your business</a></div>
