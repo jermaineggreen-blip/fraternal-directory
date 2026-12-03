@@ -9,6 +9,7 @@ Each public legal page shows a version (the date of its last change). The sign-u
 
 | Page | Version | What changed |
 |---|---|---|
+| Terms | 2026-12-02 | Section 4: phone numbers never shown publicly; visitors request a call by email (Jermaine approved Dec 2, 2026). |
 | Terms | 2026-11-27 | Section 3: founding sign-ups (on or before Mar 31, 2027) free for one year from approval. |
 | Terms | 2026-11-26 | "Featured" renamed "Business Elite". |
 | Terms | 2026-11-23 | Prices removed during the free founding period; 30 days' notice before any fee. |
