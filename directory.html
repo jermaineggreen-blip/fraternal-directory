@@ -407,7 +407,7 @@ function showHire(l){
     if (!/^rec[A-Za-z0-9]{14}$/.test(l.id)) { err.textContent='This is a sample listing, so requests are turned off.'; err.hidden=false; return; }
     fetch(QUOTE_WEBHOOK,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({listingId:l.id,name,email,phone:'',message:msg,website_url:''})}).catch(()=>{});
     const near = ALL.filter(x => !x.sample && isBiz(x) && x.category === l.category).sort((a,b) => (isFeat(b)-isFeat(a)) || ((b.state===l.state)-(a.state===l.state))).slice(0,3);
-    host.innerHTML = `<div class="qdone"><b>We let ${esc(l.first)} know.</b><br>If they open a Business listing, we'll send them your request. A confirmation is on its way to ${esc(email)}.</div>
+    host.innerHTML = `<div class="qdone"><b>We let ${esc(l.first)} know.</b><br>If they open a Business listing, we'll send them your request. A confirmation is on its way to ${esc(email)}. <br><small>Not in your inbox? Check your spam or junk folder and mark it &ldquo;Not spam.&rdquo;</small></div>
       <div class="sec"><h4>${near.length ? 'Businesses in this trade' : 'No businesses in this trade yet'}</h4>
       ${near.map(b => `<button class="act" type="button" data-go="${esc(b.id)}" style="width:100%;margin-top:6px;text-align:left">${isFeat(b)?'&#9733; ':''}${esc(b.business||b.first+' '+b.last)} · ${esc(loc(b))}</button>`).join('')}
       <button class="act${near.length?'':' pri'}" type="button" id="seeBiz" style="width:100%;margin-top:8px">See all businesses</button></div>`;
@@ -447,8 +447,8 @@ function showQuote(l){
       await fetch(QUOTE_WEBHOOK,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},
         body:JSON.stringify({listingId:l.id,name,email,phone,message,website_url:$('qHp').value})});
       host.innerHTML = biz
-        ? '<div class="qdone"><b>Request sent.</b><br>'+esc(l.business)+' will reply to you directly by email. A confirmation is on its way to '+esc(email)+'.</div>'
-        : '<div class="qdone"><b>Message sent.</b><br>If '+esc(l.first)+' chooses to reply, it will come to '+esc(email)+'. A confirmation is on its way.</div>';
+        ? '<div class="qdone"><b>Request sent.</b><br>'+esc(l.business)+' will reply to you directly by email. A confirmation is on its way to '+esc(email)+'. <br><small>Not in your inbox? Check your spam or junk folder and mark it &ldquo;Not spam.&rdquo;</small></div>'
+        : '<div class="qdone"><b>Message sent.</b><br>If '+esc(l.first)+' chooses to reply, it will come to '+esc(email)+'. A confirmation is on its way. <br><small>Not in your inbox? Check your spam or junk folder and mark it &ldquo;Not spam.&rdquo;</small></div>';
     } catch(e) {
       btn.disabled=false; btn.textContent=biz ? 'Send request' : 'Send message';
       err.textContent='Could not send. Check your connection and try again.'; err.hidden=false;
@@ -486,7 +486,7 @@ function showCall(l){
     try {
       await fetch(QUOTE_WEBHOOK,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},
         body:JSON.stringify({kind:'call',listingId:l.id,name,email,phone,message,website_url:$('cHp').value})});
-      host.innerHTML = '<div class="qdone"><b>Call request sent.</b><br>'+esc(l.business || l.first)+' will call you at '+esc(phone)+'. A confirmation is on its way to '+esc(email)+'.</div>';
+      host.innerHTML = '<div class="qdone"><b>Call request sent.</b><br>'+esc(l.business || l.first)+' will call you at '+esc(phone)+'. A confirmation is on its way to '+esc(email)+'. <br><small>Not in your inbox? Check your spam or junk folder and mark it &ldquo;Not spam.&rdquo;</small></div>';
     } catch(e) {
       btn.disabled=false; btn.textContent='Request call';
       err.textContent='Could not send. Check your connection and try again.'; err.hidden=false;
