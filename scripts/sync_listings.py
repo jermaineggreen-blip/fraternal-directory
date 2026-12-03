@@ -41,7 +41,7 @@ F = {
     "Occupation Category": "fldM0CzMwmWJkgi0W", "Occupation Title": "fldX4XFdYbR8rL8QC",
     "Years in Field": "fldwGdb44DYlE1B5c", "Professional Bio": "fldG0Vq2C3rl5KWnd",
     "Has Business": "fldoRATSNpxyAkiRz", "Is Mobile Business": "fldcpIrukntho9BPY",
-    "Business Name": "flddCeIU5jDHgCsEJ", "Business Phone": "fld4oG8uermmFBlbP",
+    "Business Name": "flddCeIU5jDHgCsEJ",
     "Business Email": "fld1KsSB2IiiOxooR", "Business City": "fldAo69YHXo9H1wO0",
     "Business State": "fldr4Chpn4DAlhLGE", "Website": "fld1goJEotOelD7Q1",
     "Member Photo": "fldQpsc4aSS0w80CW", "Business Logo": "fldKJcz2zbCnbBrZ9",
@@ -65,7 +65,7 @@ FIELD_PRIVACY = {
     "Chapter / Temple / Lodge / Court": "Public", "Additional Organizations": "Public",
     "City": "Public", "State": "Public", "Occupation Category": "Public", "Occupation Title": "Public",
     "Years in Field": "Public", "Professional Bio": "Public", "Available For": "Public",
-    "Member Photo": "Public", "Business Name": "Public", "Business Phone": "Public",
+    "Member Photo": "Public", "Business Name": "Public", "Business Phone": "Reviewer",  # private since Dec 2, 2026: callers use Request a Call
     "Business Email": "Public", "Business City": "Public", "Business State": "Public",
     "Website": "Public", "Business Logo": "Public", "Business Photo": "Public",
     "Is Mobile Business": "Public",
@@ -261,7 +261,7 @@ def to_listing(rec, keep):
     if has_biz:
         listing.update({
             "business": f.get("Business Name") or "",
-            "phone": f.get("Business Phone") or "",
+            "phone": "",  # never published (Jermaine, Dec 2, 2026)
             "email": f.get("Business Email") or "",
             "website": f.get("Website") or "",
             "mobile": bool(f.get("Is Mobile Business")),

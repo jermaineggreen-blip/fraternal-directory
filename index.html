@@ -181,7 +181,7 @@ if(!FVD_SHOW_PRICES)document.documentElement.className+=' noprice';
       <div class="trust" aria-label="How the directory works">
         <div><b>✓ Members only</b>Every listing is a fraternal member. Your chapter confirms your member number before you go live, and the number is never shown.</div>
         <div><b>✓ Every listing reviewed</b>Nothing goes live until it is approved.</div>
-        <div><b>✓ Private contact</b>Personal email and phone are never shown. Businesses get requests directly. Members are told when someone wants to hire them.</div>
+        <div><b>✓ Private contact</b>Phone numbers and personal email are never shown. Businesses get call and quote requests directly. Members are told when someone wants to hire them.</div>
       </div>
     </div>
   </div>
@@ -353,10 +353,10 @@ function render(){
 function open(id){
   const l = ALL.find(x => x.id === id); if (!l) return;
   const biz = isBiz(l);
-  const tel = (l.phone||'').replace(/[^\d+]/g,'');
+  // Phone numbers are private (Jermaine, Dec 2, 2026): no number is published; callers request a call instead.
   const acts = [];
-  if (biz && tel) acts.push(`<a class="act pri" href="tel:${esc(tel)}">Call</a>`);
-  if (biz) acts.push(`<button class="act${acts.length?'':' pri'}" type="button" id="qBtn">Request a Quote</button>`);
+  if (biz) acts.push(`<button class="act pri" type="button" id="cBtn">Request a Call</button>`);
+  if (biz) acts.push(`<button class="act" type="button" id="qBtn">Request a Quote</button>`);
   if (biz && l.website) acts.push(`<a class="act" href="${esc(l.website)}" target="_blank" rel="noopener">Website</a>`);
   if (!biz) acts.push(`<button class="act pri" type="button" id="qBtn">Want to hire ${esc(l.first)}? Let them know</button>`);
   $('sheet').innerHTML = `
@@ -378,6 +378,7 @@ function open(id){
   document.body.style.overflow = 'hidden';
   $('close').onclick = close; $('close').focus();
   const qb = $('qBtn'); if (qb) qb.onclick = () => showQuote(l);
+  const cb = $('cBtn'); if (cb) cb.onclick = () => showCall(l);
 }
 
 function showHire(l){
@@ -443,6 +444,44 @@ function showQuote(l){
         : '<div class="qdone"><b>Message sent.</b><br>If '+esc(l.first)+' chooses to reply, it will come to '+esc(email)+'. A confirmation is on its way.</div>';
     } catch(e) {
       btn.disabled=false; btn.textContent=biz ? 'Send request' : 'Send message';
+      err.textContent='Could not send. Check your connection and try again.'; err.hidden=false;
+    }
+  };
+}
+function showCall(l){
+  const host = $('qHost'); if (!host) return;
+  host.innerHTML = `<form class="qform" id="cForm" novalidate>
+    <h4>Request a call from ${esc(l.business || l.first)}</h4>
+    <p class="sub">Leave your number and they will call you back. Their phone number stays private. Your details are shared only with them.</p>
+    <label for="cName">Your name *</label><input id="cName" autocomplete="name" maxlength="120" required>
+    <label for="cPhone">Your phone *</label><input id="cPhone" type="tel" autocomplete="tel" maxlength="40" required>
+    <label for="cEmail">Your email *</label><input id="cEmail" type="email" autocomplete="email" maxlength="200" required>
+    <label for="cTime">Best time to call</label><input id="cTime" maxlength="80" placeholder="e.g. weekdays after 5 PM">
+    <label for="cMsg">What is it about? *</label><textarea id="cMsg" maxlength="1500" placeholder="A short note so they know why you are calling."></textarea>
+    <div class="hp" aria-hidden="true"><label>Website</label><input id="cHp" tabindex="-1" autocomplete="off"></div>
+    <div class="err" id="cErr" hidden></div>
+    <button class="act pri" type="submit" id="cSend">Request call</button>
+    <p class="note">The Fraternal Vocational Directory does not endorse or guarantee any member's work.</p>
+  </form>`;
+  $('cName').focus();
+  $('cForm').onsubmit = async ev => {
+    ev.preventDefault();
+    const name=$('cName').value.trim(), phone=$('cPhone').value.trim(), email=$('cEmail').value.trim(), when=$('cTime').value.trim(), note=$('cMsg').value.trim();
+    const err=$('cErr'); err.hidden=true;
+    if (!name || phone.replace(/\D/g,'').length < 10 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || note.length < 5) {
+      err.textContent='Please enter your name, a phone number with area code, a valid email, and a short note.'; err.hidden=false; return;
+    }
+    if (!/^rec[A-Za-z0-9]{14}$/.test(l.id)) {
+      err.textContent='This is a sample listing, so requests are turned off. They work on live listings.'; err.hidden=false; return;
+    }
+    const message = 'Please call me at ' + phone + (when ? ' (best time: ' + when + ')' : '') + '.\n\n' + note;
+    const btn=$('cSend'); btn.disabled=true; btn.textContent='Sending...';
+    try {
+      await fetch(QUOTE_WEBHOOK,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},
+        body:JSON.stringify({kind:'call',listingId:l.id,name,email,phone,message,website_url:$('cHp').value})});
+      host.innerHTML = '<div class="qdone"><b>Call request sent.</b><br>'+esc(l.business || l.first)+' will call you at '+esc(phone)+'. A confirmation is on its way to '+esc(email)+'.</div>';
+    } catch(e) {
+      btn.disabled=false; btn.textContent='Request call';
       err.textContent='Could not send. Check your connection and try again.'; err.hidden=false;
     }
   };
