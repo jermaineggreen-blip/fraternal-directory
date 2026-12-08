@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-02",
+ "updated": "2026-12-08",
  "demo": false,
  "real": 14,
  "listings": [
@@ -22,7 +22,7 @@
    "available": [
     "Training/ Speaking / Teaching"
    ],
-   "photo": "img/recKQGsPeRrvlreYu-photo-e74b9cd9.jpg",
+   "photo": "img/recKQGsPeRrvlreYu-photo-3b94f2b1.jpg",
    "verified": true,
    "referral": false,
    "officer": false,
@@ -78,7 +78,7 @@
    "chapter": "Nabbar Temple No. 128",
    "category": "Automotive",
    "title": "Roadside Assistance Provider",
-   "years": "1–5",
+   "years": "1\u20135",
    "city": "Atlanta",
    "state": "GA",
    "tier": "Featured",
@@ -207,7 +207,7 @@
    "chapter": "AKHi Temple No. 280",
    "category": "Retail & Sales",
    "title": "Retail Business Owner",
-   "years": "1–5",
+   "years": "1\u20135",
    "city": "Athens",
    "state": "GA",
    "tier": "Business",
@@ -238,7 +238,7 @@
    "chapter": "Al-Karim Temple No. 242",
    "category": "Technology & IT",
    "title": "Systems Administrator",
-   "years": "10–20",
+   "years": "10\u201320",
    "city": "ELLENWOOD",
    "state": "GA",
    "tier": "Member",
