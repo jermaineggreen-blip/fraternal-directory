@@ -16,7 +16,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "listings.json")
 IMG = os.path.join(ROOT, "img")
 SAMPLES = os.path.join(ROOT, "scripts", "sample_listings.json")
-MIN_REAL_BEFORE_SAMPLES_HIDE = 5
+MIN_REAL_BEFORE_SAMPLES_HIDE = 25  # Dec 24, 2026 (Jermaine): labeled samples show until 25 real members
+MAX_SAMPLES_SHOWN = 5
 
 ORGS = {
     "aeaonms": "AEAONMS",
@@ -283,7 +284,7 @@ def main():
     listings = list(real)
     demo = len(real) < MIN_REAL_BEFORE_SAMPLES_HIDE
     if demo and os.path.exists(SAMPLES):
-        for s in json.load(open(SAMPLES))["listings"]:
+        for s in json.load(open(SAMPLES))["listings"][:MAX_SAMPLES_SHOWN]:
             s["sample"] = True
             listings.append(s)
     # Remove photos of members who are no longer listed.

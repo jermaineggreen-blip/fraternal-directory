@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-08",
- "demo": false,
+ "updated": "2026-12-24",
+ "demo": true,
  "real": 14,
  "listings": [
   {
@@ -436,6 +436,139 @@
    "email": "",
    "website": "",
    "mobile": false
+  },
+  {
+   "id": "d1",
+   "first": "Marcus",
+   "last": "Hollins",
+   "org": "AEAONMS",
+   "orgs": [
+    "Prince Hall Masons (F&AM)"
+   ],
+   "chapter": "Desert of Georgia",
+   "category": "Real Estate",
+   "title": "Licensed Real Estate Agent",
+   "years": 12,
+   "city": "Decatur",
+   "state": "GA",
+   "tier": "Business",
+   "bio": "Helping first-time buyers and veterans use their VA loan benefit. I walk every client through the numbers before they sign anything.",
+   "business": "Hollins Home Group",
+   "phone": "(404) 555-0142",
+   "email": "hello@example.com",
+   "website": "https://example.com",
+   "mobile": false,
+   "available": [
+    "Consultations",
+    "Speaking",
+    "Mentoring"
+   ],
+   "sample": true
+  },
+  {
+   "id": "d2",
+   "first": "Andrea",
+   "last": "Whitfield",
+   "org": "Daughters of AEAONMS of North and South America and Its Jurisdictions, Inc.",
+   "orgs": [
+    "Eastern Star (Prince Hall)"
+   ],
+   "chapter": "Desert of Georgia",
+   "category": "Healthcare & Medicine",
+   "title": "Registered Nurse (RN)",
+   "years": 18,
+   "city": "Macon",
+   "state": "GA",
+   "tier": "Member",
+   "bio": "ICU nurse and health educator. Happy to talk with young members about nursing school and careers in healthcare.",
+   "business": "",
+   "phone": "",
+   "email": "",
+   "website": "",
+   "mobile": false,
+   "available": [
+    "Mentoring",
+    "Speaking"
+   ],
+   "sample": true
+  },
+  {
+   "id": "d3",
+   "first": "Terrence",
+   "last": "Boyd",
+   "org": "AEAONMS",
+   "orgs": [],
+   "chapter": "Desert of Georgia",
+   "category": "Construction & Skilled Trades",
+   "title": "Master Electrician",
+   "years": 22,
+   "city": "Columbus",
+   "state": "GA",
+   "tier": "Business",
+   "bio": "Residential and light commercial electrical. Panel upgrades, EV chargers, and generator hookups. Licensed and insured.",
+   "business": "Boyd Electric Services",
+   "phone": "(706) 555-0187",
+   "email": "office@example.com",
+   "website": "",
+   "mobile": true,
+   "available": [
+    "Hiring",
+    "Apprenticeships",
+    "Consultations"
+   ],
+   "sample": true
+  },
+  {
+   "id": "d4",
+   "first": "Denise",
+   "last": "Carrington",
+   "org": "Eastern Star (Prince Hall)",
+   "orgs": [],
+   "chapter": "Desert of Georgia",
+   "category": "Finance & Accounting",
+   "title": "CPA / Tax Preparer",
+   "years": 15,
+   "city": "Atlanta",
+   "state": "GA",
+   "tier": "Business",
+   "bio": "Tax preparation and bookkeeping for small businesses, churches, and nonprofits. Year-round support, not just in April.",
+   "business": "Carrington Tax & Advisory",
+   "phone": "(470) 555-0119",
+   "email": "info@example.com",
+   "website": "https://example.com",
+   "mobile": false,
+   "available": [
+    "Consultations",
+    "Workshops"
+   ],
+   "sample": true
+  },
+  {
+   "id": "d5",
+   "first": "Reginald",
+   "last": "Fair",
+   "org": "Prince Hall Masons (F&AM)",
+   "orgs": [
+    "AEAONMS"
+   ],
+   "chapter": "Desert of Georgia",
+   "category": "Military & Veterans Services",
+   "title": "Veterans Services Officer (VSO)",
+   "years": 9,
+   "city": "Savannah",
+   "state": "GA",
+   "tier": "Member",
+   "bio": "Army veteran. I help fellow veterans file claims and find the benefits they've earned.",
+   "business": "",
+   "phone": "",
+   "email": "",
+   "website": "",
+   "mobile": false,
+   "available": [
+    "Mentoring",
+    "Volunteering"
+   ],
+   "sample": true
   }
  ]
 }
