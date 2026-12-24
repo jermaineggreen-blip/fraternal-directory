@@ -70,7 +70,7 @@ Sort: business listings first, then by last name.
 
 ## 8. Samples — FACT
 
-Fewer than 5 Active listings → the 10 labeled samples from `scripts/sample_listings.json` are added and `demo` is true. At 5 or more they hide. Today: 11 Active, demo = false.
+Fewer than 25 Active listings → the first 5 labeled samples from `scripts/sample_listings.json` are added and `demo` is true. At 25 or more they hide (changed Dec 24, 2026).
 
 ## 9. Write and commit — FACT
 
