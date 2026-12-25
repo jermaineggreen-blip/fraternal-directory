@@ -245,7 +245,7 @@ if(!FVD_SHOW_PRICES)document.documentElement.className+=' noprice';
 </section>
 
 <footer>
-  <div class="wrap">Fraternal Vocational Directory · A program of Greenway International, Inc., a 501(c)(3) nonprofit · <a href="join.html">List your profession or business</a><br><span id="upd"></span> · Page v2026-12-24d (canonical share link)</div>
+  <div class="wrap">Fraternal Vocational Directory · A program of Greenway International, Inc., a 501(c)(3) nonprofit · <a href="join.html">List your profession or business</a><br><span id="upd"></span> · Page v2026-12-25a (short share link)</div>
 </footer>
 
 <div class="scrim" id="scrim" role="dialog" aria-modal="true" aria-labelledby="dName">
@@ -388,7 +388,7 @@ function open(id){
   const cb = $('cBtn'); if (cb) cb.onclick = () => { pick(cb); showCall(l); };
   const sb = $('shBtn'); if (sb) sb.onclick = () => {
     const old = $('shMenu'); if (old) { old.remove(); return; }
-    const url = 'https://www.fraternalvocationaldirectory.com/directory.html' + '?l=' + encodeURIComponent(l.id);
+    const url = 'https://www.fraternalvocationaldirectory.com/r/' + encodeURIComponent(l.id);
     const title = l.first + ' ' + l.last + ' | Fraternal Vocational Directory';
     const text = 'Find ' + l.first + ' ' + l.last + ' in the Fraternal Vocational Directory: ' + url;
     const q = encodeURIComponent;
