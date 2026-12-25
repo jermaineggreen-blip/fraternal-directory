@@ -386,12 +386,34 @@ function open(id){
   const pick = b => { ['cBtn','qBtn'].forEach(id => { const x = $(id); if (x) x.classList.toggle('pri', x === b); }); };
   const qb = $('qBtn'); if (qb) qb.onclick = () => { pick(qb); showQuote(l); };
   const cb = $('cBtn'); if (cb) cb.onclick = () => { pick(cb); showCall(l); };
-  const sb = $('shBtn'); if (sb) sb.onclick = async () => {
+  const sb = $('shBtn'); if (sb) sb.onclick = () => {
+    const old = $('shMenu'); if (old) { old.remove(); return; }
     const url = location.origin + location.pathname + '?l=' + encodeURIComponent(l.id);
     const title = l.first + ' ' + l.last + ' | Fraternal Vocational Directory';
-    try { if (navigator.share) { await navigator.share({title, url}); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
-    try { await navigator.clipboard.writeText(url); sb.textContent = 'Link copied'; }
-    catch (e) { window.prompt('Copy your listing link:', url); }
+    const text = 'Find ' + l.first + ' ' + l.last + ' in the Fraternal Vocational Directory: ' + url;
+    const q = encodeURIComponent;
+    // One share list (Jermaine, Dec 25, 2026): Yahoo Mail and Copy link sit among the other ways to share.
+    const rows = [
+      ['shYahoo', 'Yahoo Mail', 'https://compose.mail.yahoo.com/?subject=' + q(title) + '&body=' + q(text), true],
+      ['shMail', 'Email (other app)', 'mailto:?subject=' + q(title) + '&body=' + q(text), false],
+      ['shSms', 'Text message', 'sms:?&body=' + q(text), false],
+      ['shWa', 'WhatsApp', 'https://wa.me/?text=' + q(text), true],
+      ['shFb', 'Facebook', 'https://www.facebook.com/sharer/sharer.php?u=' + q(url), true],
+      ['shX', 'X (Twitter)', 'https://twitter.com/intent/tweet?text=' + q('Find ' + l.first + ' ' + l.last + ' in the Fraternal Vocational Directory') + '&url=' + q(url), true]
+    ];
+    const rowCss = 'display:block;width:100%;text-align:left;padding:13px 14px;border:0;border-bottom:1px solid #E5E7EB;background:#fff;color:#111827;font:600 15px system-ui,sans-serif;text-decoration:none;cursor:pointer';
+    const m = document.createElement('div'); m.id = 'shMenu';
+    m.style.cssText = 'margin-top:10px;border:1.5px solid #E5E7EB;border-radius:10px;overflow:hidden';
+    m.innerHTML = '<div style="padding:10px 14px;background:#F3F4F6;font:700 12px system-ui,sans-serif;color:#6B7280;text-transform:uppercase;letter-spacing:.04em">Share this listing</div>'
+      + rows.map(r => '<a id="' + r[0] + '" style="' + rowCss + '" href="' + r[2] + '"' + (r[3] ? ' target="_blank" rel="noopener"' : '') + '>' + r[1] + '</a>').join('')
+      + '<button type="button" id="shCopy" style="' + rowCss + '">Copy link</button>'
+      + (navigator.share ? '<button type="button" id="shMore" style="' + rowCss + ';border-bottom:0">More apps…</button>' : '');
+    sb.closest('.actions').insertAdjacentElement('afterend', m);
+    $('shCopy').onclick = async () => {
+      try { await navigator.clipboard.writeText(url); $('shCopy').textContent = 'Link copied'; }
+      catch (e) { window.prompt('Copy your listing link:', url); }
+    };
+    const more = $('shMore'); if (more) more.onclick = async () => { try { await navigator.share({title, url}); } catch (e) {} };
   };
 }
 
