@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24",
+ "updated": "2026-12-25",
  "demo": true,
  "real": 14,
  "listings": [
@@ -48,7 +48,7 @@
    "category": "Entrepreneurship & Business",
    "title": "Small Business Owner",
    "years": "20+",
-   "city": "International",
+   "city": "Cross",
    "state": "SC",
    "tier": "Featured",
    "bio": "I am a business consultant, travel Agency services Real Estate Investor/Renter , Landscaping and land clearing business, also the owner of Simmons Pecan,Simmons Cross Country Outdoor Experience",
@@ -239,7 +239,7 @@
    "category": "Technology & IT",
    "title": "Systems Administrator",
    "years": "10\u201320",
-   "city": "ELLENWOOD",
+   "city": "Ellenwood",
    "state": "GA",
    "tier": "Member",
    "bio": "",
@@ -471,7 +471,7 @@
    "last": "Whitfield",
    "org": "Daughters of AEAONMS of North and South America and Its Jurisdictions, Inc.",
    "orgs": [
-    "Eastern Star (Prince Hall)"
+    "Order of the Eastern Star (Prince Hall)"
    ],
    "chapter": "Desert of Georgia",
    "category": "Healthcare & Medicine",
@@ -522,7 +522,7 @@
    "id": "d4",
    "first": "Denise",
    "last": "Carrington",
-   "org": "Eastern Star (Prince Hall)",
+   "org": "Order of the Eastern Star (Prince Hall)",
    "orgs": [],
    "chapter": "Desert of Georgia",
    "category": "Finance & Accounting",
