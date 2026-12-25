@@ -317,13 +317,12 @@ function card(l){
   const feat = !l.sample && isFeat(l);
   return `<button class="card${feat ? ' feat' : ''}" type="button" data-id="${esc(l.id)}"${orgColors(l)}>
     <div class="top">${avatar(l)}
-      <div class="who"><h3>${esc(l.first)} ${esc(l.last)}</h3><div class="t">${esc(l.title)}</div><div class="loc">${esc(loc(l))}${l.years ? ` · ${esc(l.years)} yrs` : ''}</div>${badges(l)}</div>
+      <div class="who"><h3>${esc(l.first)} ${esc(l.last)}</h3><div class="t">${esc(l.title)}</div><div class="loc">${esc(loc(l))}${l.years ? ` · ${esc(l.years)} ${String(l.years).trim() === '1' || /^less than 1/i.test(String(l.years).trim()) ? 'yr' : 'yrs'}` : ''}</div>${badges(l)}</div>
       ${l.sample ? '' : biz ? (isFeat(l) ? '<span class="tier feat">&#9733; Elite</span>' : '<span class="tier">Business</span>') : isFeat(l) ? '<span class="tier feat">&#9733; Elite Member</span>' : ''}
     </div>
     ${feat && l.bizPhoto ? `<img class="bizphoto" src="${esc(l.bizPhoto)}" alt="${esc(l.business)}" loading="lazy">` : ''}
     ${biz ? `<div class="biz bizrow">${l.logo ? `<img class="logo" src="${esc(l.logo)}" alt="" loading="lazy">` : ''}<div><b>${esc(l.business)}</b><span>${l.mobile ? 'Serves ' + esc(loc(l)) + ' area' : esc(loc(l))}</span></div></div>` : ''}
     ${orgChips(l)}
-    <div class="note" style="font-size:11px;margin-top:6px;color:#6b7280">Listed by the member &middot; not endorsed by any organization</div>
   </button>`;
 }
 
@@ -378,7 +377,8 @@ function open(id){
     ${l.years ? `<div class="sec"><h4>Experience</h4><p>${esc(l.years)} years in the field</p></div>` : ''}
     <p class="note" style="margin-top:10px">Listed by the member. ${esc(endorseOrgs(l))} ${allOrgs(l).length>1?'have':'has'} not endorsed or partnered with the Fraternal Vocational Directory.</p>
     ${acts.length ? `<div class="actions">${acts.join('')}</div><div id="qHost"></div>` : `<p class="note">This member has a personal listing. Ask for an introduction through your temple, lodge, or chapter.</p>`}
-  <p class="note" style="text-align:center;margin-top:14px"><a href="${reportHref(l)}" style="color:#6b7280">&#9873; Report this listing</a></p>;
+    <p class="note" style="text-align:center;margin-top:14px"><a href="${reportHref(l)}" style="color:#6b7280">&#9873; Report this listing</a></p>
+  `;
   $('scrim').classList.add('open');
   document.body.style.overflow = 'hidden';
   $('close').onclick = close; $('close').focus();
@@ -386,12 +386,34 @@ function open(id){
   const pick = b => { ['cBtn','qBtn'].forEach(id => { const x = $(id); if (x) x.classList.toggle('pri', x === b); }); };
   const qb = $('qBtn'); if (qb) qb.onclick = () => { pick(qb); showQuote(l); };
   const cb = $('cBtn'); if (cb) cb.onclick = () => { pick(cb); showCall(l); };
-  const sb = $('shBtn'); if (sb) sb.onclick = async () => {
+  const sb = $('shBtn'); if (sb) sb.onclick = () => {
+    const old = $('shMenu'); if (old) { old.remove(); return; }
     const url = location.origin + location.pathname + '?l=' + encodeURIComponent(l.id);
     const title = l.first + ' ' + l.last + ' | Fraternal Vocational Directory';
-    try { if (navigator.share) { await navigator.share({title, url}); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
-    try { await navigator.clipboard.writeText(url); sb.textContent = 'Link copied'; }
-    catch (e) { window.prompt('Copy your listing link:', url); }
+    const text = 'Find ' + l.first + ' ' + l.last + ' in the Fraternal Vocational Directory: ' + url;
+    const q = encodeURIComponent;
+    // One share list (Jermaine, Dec 25, 2026): Yahoo Mail and Copy link sit among the other ways to share.
+    const rows = [
+      ['shYahoo', 'Yahoo Mail', 'https://compose.mail.yahoo.com/?subject=' + q(title) + '&body=' + q(text), true],
+      ['shMail', 'Email (other app)', 'mailto:?subject=' + q(title) + '&body=' + q(text), false],
+      ['shSms', 'Text message', 'sms:?&body=' + q(text), false],
+      ['shWa', 'WhatsApp', 'https://wa.me/?text=' + q(text), true],
+      ['shFb', 'Facebook', 'https://www.facebook.com/sharer/sharer.php?u=' + q(url), true],
+      ['shX', 'X (Twitter)', 'https://twitter.com/intent/tweet?text=' + q('Find ' + l.first + ' ' + l.last + ' in the Fraternal Vocational Directory') + '&url=' + q(url), true]
+    ];
+    const rowCss = 'display:block;width:100%;text-align:left;padding:13px 14px;border:0;border-bottom:1px solid #E5E7EB;background:#fff;color:#111827;font:600 15px system-ui,sans-serif;text-decoration:none;cursor:pointer';
+    const m = document.createElement('div'); m.id = 'shMenu';
+    m.style.cssText = 'margin-top:10px;border:1.5px solid #E5E7EB;border-radius:10px;overflow:hidden';
+    m.innerHTML = '<div style="padding:10px 14px;background:#F3F4F6;font:700 12px system-ui,sans-serif;color:#6B7280;text-transform:uppercase;letter-spacing:.04em">Share this listing</div>'
+      + rows.map(r => '<a id="' + r[0] + '" style="' + rowCss + '" href="' + r[2] + '"' + (r[3] ? ' target="_blank" rel="noopener"' : '') + '>' + r[1] + '</a>').join('')
+      + '<button type="button" id="shCopy" style="' + rowCss + '">Copy link</button>'
+      + (navigator.share ? '<button type="button" id="shMore" style="' + rowCss + ';border-bottom:0">More apps…</button>' : '');
+    sb.closest('.actions').insertAdjacentElement('afterend', m);
+    $('shCopy').onclick = async () => {
+      try { await navigator.clipboard.writeText(url); $('shCopy').textContent = 'Link copied'; }
+      catch (e) { window.prompt('Copy your listing link:', url); }
+    };
+    const more = $('shMore'); if (more) more.onclick = async () => { try { await navigator.share({title, url}); } catch (e) {} };
   };
 }
 
@@ -525,7 +547,7 @@ function boot(data){
   $('cElite').textContent = base.filter(l => isFeat(l) && isBiz(l)).length;
   $('sCities').textContent = uniq(base.map(loc)).length;
   $('demoNote').hidden = !data.demo;
-  if (data.demo && data.real) $('demoNote').innerHTML = '<b>Early launch:</b> verified members are live; listings marked <b>Sample</b> show how the directory works.'; 
+  if (data.demo && data.real) $('demoNote').innerHTML = '<b>Early launch:</b> verified members are live; listings marked <b>Sample</b> show how the directory works.';
   if (data.updated) $('upd').textContent = 'Updated ' + new Date(data.updated + 'T12:00:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
   render();
   // "View your listing" link from the approval email (Jermaine, Dec 2, 2026): ?l=<record id> opens that card.
