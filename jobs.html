@@ -1,0 +1,16 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Job Board &ndash; Fraternal Vocational Directory</title><link rel="icon" type="image/png" sizes="32x32" href="brand/fvd-seal-32.png"><link rel="icon" type="image/png" sizes="192x192" href="brand/fvd-seal-192.png"><link rel="apple-touch-icon" href="brand/fvd-seal-180.png"><meta property="og:site_name" content="Fraternal Vocational Directory"><meta property="og:title" content="Job Board – Fraternal Vocational Directory"><meta property="og:description" content="Find and hire verified members of our fraternal organizations."><meta property="og:image" content="https://jermaineggreen-blip.github.io/fraternal-directory/brand/fvd-wordmark-1200.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="1200"><meta name="twitter:card" content="summary_large_image">
+<style>body{font-family:Georgia,serif;max-width:720px;margin:0 auto;padding:28px 18px 60px;line-height:1.65;color:#1F2937}h1{font-size:26px;margin-bottom:4px}h2{font-size:17px;margin-top:28px}small{color:#6B7280}a{color:#1D4ED8}</style></head><body>
+<p><a href="index.html">&larr; Back to the directory</a></p>
+<h1>Job Board</h1>
+<p>Jobs and service needs from our members. Every post is reviewed before it appears. Contact details are never posted.</p>
+<p><a id="post" href="mailto:fraternalvocationaldirectory@gmail.com?subject=Job%20board%20post&body=Your%20name%3A%0AYour%20organization%3A%0AWhat%20you%20need%3A%0ACity%20and%20state%3A%0ANeeded%20by%3A%0A">Email us a post</a></p>
+<div id="list"><p>No posts yet.</p></div>
+<script>
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+fetch('jobs.json', {cache:'no-store'}).then(r => r.json()).then(d => {
+  if (!d.jobs.length) return;
+  document.getElementById('list').innerHTML = d.jobs.map(j => `<h2>${esc(j.title)}</h2><p>${esc(j.details)}<br><small>${esc(j.city)} &middot; posted ${esc(j.posted)}</small></p>
+<p><a href="mailto:fraternalvocationaldirectory@gmail.com?subject=${encodeURIComponent('Reply to job: ' + j.title)}">Reply to this post</a></p>`).join('');
+});
+</script>
+</body></html>
