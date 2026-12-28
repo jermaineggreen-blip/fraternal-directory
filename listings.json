@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-25",
+ "updated": "2026-12-28",
  "demo": true,
  "real": 14,
  "listings": [
@@ -28,6 +28,7 @@
    "officer": false,
    "charter": true,
    "elite": true,
+   "veteran": true,
    "business": "XL Tactical Firearms",
    "phone": "",
    "email": "thetruelevelgroup@yahoo.com",
