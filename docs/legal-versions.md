@@ -16,6 +16,7 @@ Each public legal page shows a version (the date of its last change). The sign-u
 | Terms | 2026-11-22 | Member vouch; optional dues card; member emblem policy and 48-hour takedown; prices hidden. |
 | Terms | 2026-11-21 | Tier perks; Send a Message; official FVD email; Divine Nine by name only. |
 | Terms | 2026-11-14 | First version. |
+| Privacy | 2026-12-27 | Veteran badge shown only on request; member discount is public. |
 | Privacy | 2026-11-22 | Dues card photos: stored privately, deleted after verification. |
 | Privacy | 2026-11-21 | Official FVD email. |
 | Privacy | 2026-11-14 | First version. |
