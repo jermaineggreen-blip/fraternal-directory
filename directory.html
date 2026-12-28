@@ -215,7 +215,7 @@ if(!FVD_SHOW_PRICES)document.documentElement.className+=' noprice';
       <select id="fCity" aria-label="City"><option value="">All cities</option></select>
       <select id="fChap" aria-label="Temple, lodge, court or chapter"><option value="">All temples, lodges &amp; courts</option></select>
     </div>
-    <div class="meta"><span id="count"></span><button class="clear" id="clear" type="button" hidden>Clear filters</button></div>
+    <div class="meta"><label id="wVet" hidden><input type="checkbox" id="fVet"> Veterans</label> <label id="wDisc" hidden><input type="checkbox" id="fDisc"> Member discounts</label> <span id="count"></span><button class="clear" id="clear" type="button" hidden>Clear filters</button></div>
   </div>
 </div>
 
@@ -268,7 +268,7 @@ const shortOrg = o => o.startsWith('Daughters of AEAONMS') ? 'Daughters of AEAON
 
 function badges(l){
   if (l.sample) return '<div class="badges"><span class="bdg s">Sample listing</span></div>';
-  return `<div class="badges"><span class="bdg v">${isBiz(l) ? '✓ Verified Business' : l.referral ? '✓ Verified (member referral)' : l.officer ? '✓ Verified (chapter officer)' : '✓ Verified member'}</span>${l.charter ? '<span class="bdg c">★ Charter Member</span>' : ''}</div>`;
+  return `<div class="badges">${l.veteran ? '<span class="bdg c">Veteran</span>' : ''}<span class="bdg v">${isBiz(l) ? '✓ Verified Business' : l.referral ? '✓ Verified (member referral)' : l.officer ? '✓ Verified (chapter officer)' : '✓ Verified member'}</span>${l.charter ? '<span class="bdg c">★ Charter Member</span>' : ''}</div>`;
 }
 
 function avatar(l){ return `<div class="av">${l.photo ? `<img src="${esc(l.photo)}" alt="">` : esc(initials(l))}</div>`; }
@@ -322,6 +322,7 @@ function card(l){
     </div>
     ${feat && l.bizPhoto ? `<img class="bizphoto" src="${esc(l.bizPhoto)}" alt="${esc(l.business)}" loading="lazy">` : ''}
     ${biz ? `<div class="biz bizrow">${l.logo ? `<img class="logo" src="${esc(l.logo)}" alt="" loading="lazy">` : ''}<div><b>${esc(l.business)}</b><span>${l.mobile ? 'Serves ' + esc(loc(l)) + ' area' : esc(loc(l))}</span></div></div>` : ''}
+    ${l.discount ? '<div class="badges"><span class="bdg v">Member discount</span></div>' : ''}
     ${orgChips(l)}
   </button>`;
 }
@@ -333,6 +334,8 @@ function render(){
     if (state.org && !allOrgs(l).includes(state.org)) return false;
     if (state.city && loc(l) !== state.city) return false;
     if (state.chap && (l.chapter||'') !== state.chap) return false;
+    if (state.vet && !l.veteran) return false;
+    if (state.disc && !l.discount) return false;
     if (state.type === 'member' && isBiz(l)) return false;
     if (state.type === 'biz' && !isBiz(l)) return false;
     if (state.type === 'elite' && !(isFeat(l) && isBiz(l))) return false;
@@ -345,7 +348,7 @@ function render(){
   $('grid').innerHTML = list.length ? list.map(card).join('') :
     `<div class="empty"><b>${state.type==='elite'?'No Business Elite listings yet':state.type==='biz'?'No businesses found':'No members found'}</b>${state.type==='elite'||state.type==='biz'?'Be the first in your trade.':'Try a different trade or clear your filters.'}<br><a href="join.html" style="color:var(--primary);font-weight:600;display:inline-block;margin-top:10px">Get Listed</a> &middot; <a href="https://form.jotform.com/263007405643047" target="_blank" rel="noopener" style="color:var(--primary);font-weight:600;display:inline-block;margin-top:10px">Don\'t see your organization? Request it</a></div>`;
   $('count').textContent = `${list.length} ${list.length===1?'listing':'listings'}`;
-  const active = state.q||state.cat||state.org||state.city||state.chap||state.type;
+  const active = state.q||state.cat||state.org||state.city||state.chap||state.type||state.vet||state.disc;
   $('clear').hidden = !active;
   ['fCat','fOrg','fCity','fChap'].forEach(id => $(id).classList.toggle('on', !!$(id).value));
   document.querySelectorAll('.pt.tt').forEach(b => b.classList.toggle('on', b.dataset.type === state.type));
@@ -370,6 +373,7 @@ function open(id){
       ${badges(l)}</div></div>
     ${biz && l.bizPhoto ? `<img class="bizphoto" src="${esc(l.bizPhoto)}" alt="${esc(l.business)}" loading="lazy">` : ''}
     ${biz ? `<div class="sec"><h4>Business</h4><div class="biz bizrow">${l.logo ? `<img class="logo" src="${esc(l.logo)}" alt="">` : ''}<div><b>${esc(l.business)}</b><span>${l.mobile ? 'Mobile · serves the ' + esc(loc(l)) + ' area' : esc(loc(l))}${l.phone ? ' · <span style="white-space:nowrap">' + esc(l.phone) + '</span>' : ''}</span></div></div></div>` : `<div class="sec"><h4>Location</h4><p>${esc(loc(l))}</p></div>`}
+    ${l.discount ? `<div class="sec"><h4>Member discount</h4><p>${esc(l.discount)}</p></div>` : ''}
     ${l.bio ? `<div class="sec"><h4>About</h4><p>${esc(l.bio)}</p></div>` : ''}
     ${(l.available||[]).length ? `<div class="sec"><h4>Available for</h4><div class="tags">${l.available.map(a=>`<span class="tag">${esc(a)}</span>`).join('')}</div></div>` : ''}
     ${l.chapter ? `<div class="sec"><h4>Temple, lodge, court or chapter</h4><p>${esc(l.chapter)}</p></div>` : ''}
@@ -537,6 +541,9 @@ function boot(data){
   fill($('fOrg'), orgOpts);
   fill($('fCity'), uniq(ALL.map(loc)));
   fill($('fChap'), uniq(ALL.map(l=>l.chapter)));
+  // Each toggle appears only once a listing qualifies.
+  $('wVet').hidden = !ALL.some(l => l.veteran);
+  $('wDisc').hidden = !ALL.some(l => l.discount);
   // Count real members only; if there are none yet, count the samples and say so.
   const real = ALL.filter(l => !l.sample), base = real.length ? real : ALL;
   $('sMembers').textContent = base.length;
@@ -565,8 +572,10 @@ $('fCat').onchange = e => { state.cat = e.target.value; render(); };
 $('fOrg').onchange = e => { state.org = e.target.value; render(); };
 $('fCity').onchange = e => { state.city = e.target.value; render(); };
 $('fChap').onchange = e => { state.chap = e.target.value; render(); };
+$('fVet').onchange = e => { state.vet = e.target.checked; render(); };
+$('fDisc').onchange = e => { state.disc = e.target.checked; render(); };
 document.querySelectorAll('.pt.tt').forEach(b => b.onclick = () => { state.type = state.type === b.dataset.type ? '' : b.dataset.type; render(); try{ $('grid').scrollIntoView({behavior:'smooth',block:'start'}); }catch(e){} });
-$('clear').onclick = () => { state = {q:'',cat:'',org:'',city:'',chap:'',biz:false,type:''}; $('q').value=''; ['fCat','fOrg','fCity','fChap'].forEach(id=>$(id).value=''); render(); };
+$('clear').onclick = () => { state = {q:'',cat:'',org:'',city:'',chap:'',biz:false,type:''}; $('q').value=''; $('fVet').checked = $('fDisc').checked = false; ['fCat','fOrg','fCity','fChap'].forEach(id=>$(id).value=''); render(); };
 $('grid').addEventListener('click', e => { const c = e.target.closest('.card'); if (c) open(c.dataset.id); });
 $('scrim').addEventListener('click', e => { if (e.target.id === 'scrim') close(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });

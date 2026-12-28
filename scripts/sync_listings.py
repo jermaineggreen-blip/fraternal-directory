@@ -52,6 +52,7 @@ F = {
     "Secretary Answer": "fldxAtHn4XZnzl9Tq",
     # Admin-only Elite switch (Jermaine, Nov 27, 2026). Never changes the fee.
     "Elite (admin)": "fldqyJDSpfmlENX5A",
+    "Show Veteran Badge": "fldFblgVf0STBwicW", "Member Discount": "flddFUKyYJWElzQDR",
 }
 ID2NAME = {v: k for k, v in F.items()}
 
@@ -72,6 +73,7 @@ FIELD_PRIVACY = {
     "Is Mobile Business": "Public",
     "Status": "Logic", "Listing Tier": "Logic", "Has Business": "Logic",
     "Payment Status": "Logic", "Verification Method": "Logic", "Secretary Answer": "Logic", "Elite (admin)": "Logic",
+    "Show Veteran Badge": "Logic", "Member Discount": "Public",
     "Secretary Reason": "Reviewer", "Review Log": "Reviewer",
     "Personal Email": "Reviewer", "Personal Phone": "Reviewer", "Notes": "Reviewer",
     "Assignee": "Reviewer", "Urgent Availability": "Reviewer", "Last Verified Date": "Reviewer",
@@ -94,8 +96,8 @@ F_ALIASES = {"Chapter": "Chapter / Temple / Lodge / Court"}
 # The only keys allowed in a published listing.
 ALLOWED_KEYS = {"id", "first", "last", "org", "orgs", "chapter", "category", "title", "years", "city", "state",
                 "tier", "bio", "available", "photo", "verified", "referral", "officer", "charter", "elite",
-                "business", "phone", "email", "website", "mobile", "logo", "bizPhoto"}
-BUSINESS_ONLY_KEYS = ("business", "phone", "email", "website", "logo", "bizPhoto")
+                "business", "phone", "email", "website", "mobile", "logo", "bizPhoto", "veteran", "discount"}
+BUSINESS_ONLY_KEYS = ("business", "phone", "email", "website", "logo", "bizPhoto", "discount")
 
 
 def check_field_list():
@@ -259,6 +261,9 @@ def to_listing(rec, keep):
         # Elite look and placement. Members without a business get "Elite Member"; business contact stays hidden.
         "elite": (has_biz and featured) or admin_elite,
     }
+    # Opt-in only: ticked after the member agrees. The form answer alone never publishes.
+    if f.get("Show Veteran Badge"):
+        listing["veteran"] = True
     if has_biz:
         listing.update({
             "business": f.get("Business Name") or "",
@@ -269,6 +274,8 @@ def to_listing(rec, keep):
             "logo": save_image(f.get("Business Logo"), rec["id"], "logo", keep),
             "bizPhoto": save_image(f.get("Business Photo"), rec["id"], "biz", keep),
         })
+        if (f.get("Member Discount") or "").strip():
+            listing["discount"] = f["Member Discount"].strip()
     else:
         listing.update({"business": "", "phone": "", "email": "", "website": "", "mobile": False})
     return listing
