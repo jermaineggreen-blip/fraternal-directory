@@ -12,6 +12,9 @@ import json, os, re, sys, urllib.request, urllib.parse, urllib.error, datetime, 
 
 BASE = "appKGbm7nA88YKC7h"
 TABLE = "tbl96XAeUWUjPotOd"
+# Star ratings (Dec 31, 2026). Only Listing ID, Stars and Status are ever read. Rater name/email/key are never requested.
+RATINGS_TABLE = "tblk1aQb26ASOiE7b"
+RATINGS_FIELDS = {"listing": "fldG5XjePtvjiytzj", "stars": "fld47UbsEZy55xvTx", "status": "fldaMBgQJg6IDJBMy"}
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "listings.json")
 IMG = os.path.join(ROOT, "img")
@@ -96,7 +99,8 @@ F_ALIASES = {"Chapter": "Chapter / Temple / Lodge / Court"}
 # The only keys allowed in a published listing.
 ALLOWED_KEYS = {"id", "first", "last", "org", "orgs", "chapter", "category", "title", "years", "city", "state",
                 "tier", "bio", "available", "photo", "verified", "referral", "officer", "charter", "elite",
-                "business", "phone", "email", "website", "mobile", "logo", "bizPhoto", "veteran", "discount"}
+                "business", "phone", "email", "website", "mobile", "logo", "bizPhoto", "veteran", "discount",
+                "rating", "ratingCount"}
 BUSINESS_ONLY_KEYS = ("business", "phone", "email", "website", "logo", "bizPhoto", "discount")
 
 
@@ -115,6 +119,9 @@ def check_listings(listings):
         extra = set(l) - ALLOWED_KEYS
         if extra:
             sys.exit(f"PRIVACY STOP: listing {l.get('id')} has unexpected keys: {sorted(extra)}")
+        if "rating" in l and not (isinstance(l["rating"], (int, float)) and 1 <= l["rating"] <= 5
+                                  and isinstance(l.get("ratingCount"), int) and l["ratingCount"] >= 1):
+            sys.exit(f"PRIVACY STOP: listing {l.get('id')} has a malformed rating")
         if l.get("tier") == "Member" and any(l.get(k) for k in BUSINESS_ONLY_KEYS):
             sys.exit(f"PRIVACY STOP: member listing {l.get('id')} carries business contact data")
 HIDDEN_ORGS = set()  # add a code here to hide an organization again
@@ -152,6 +159,42 @@ def fetch_active():
         offset = data.get("offset")
         if not offset:
             return rows
+
+
+def fetch_ratings():
+    """Return {listing id: (average, count)} from Confirmed ratings only, or None if Airtable could not be read."""
+    try:
+        sums, offset = {}, None
+        while True:
+            q = [("pageSize", "100"), ("returnFieldsByFieldId", "true")]
+            q += [("fields[]", fid) for fid in RATINGS_FIELDS.values()]
+            if offset:
+                q.append(("offset", offset))
+            data = api(f"https://api.airtable.com/v0/{BASE}/{RATINGS_TABLE}?" + urllib.parse.urlencode(q))
+            for r in data.get("records", []):
+                f = r.get("fields", {})
+                st = f.get(RATINGS_FIELDS["status"])
+                st = st.get("name") if isinstance(st, dict) else st
+                n, lid = f.get(RATINGS_FIELDS["stars"]), f.get(RATINGS_FIELDS["listing"])
+                if st == "Confirmed" and isinstance(n, (int, float)) and 1 <= n <= 5 and lid:
+                    t = sums.setdefault(lid, [0, 0]); t[0] += n; t[1] += 1
+            offset = data.get("offset")
+            if not offset:
+                return {k: (round(v[0] / v[1], 1), v[1]) for k, v in sums.items()}
+    except SystemExit as e:
+        print("WARNING: ratings not read (" + str(e) + "); keeping the last published ratings.")
+        return None
+
+
+def apply_ratings(listings, ratings, previous):
+    """Attach public rating (average, count) to listings. If ratings could not be read, keep the previous values."""
+    prev = {l["id"]: l for l in previous if "rating" in l}
+    for l in listings:
+        if ratings is None:
+            if l["id"] in prev:
+                l["rating"], l["ratingCount"] = prev[l["id"]]["rating"], prev[l["id"]]["ratingCount"]
+        elif l["id"] in ratings:
+            l["rating"], l["ratingCount"] = ratings[l["id"]]
 
 
 def split(v):
@@ -287,6 +330,8 @@ def main():
     keep = set()
     real = [to_listing(r, keep) for r in fetch_active()]
     real.sort(key=lambda l: (not l["elite"], l["tier"] == "Member", l["last"].lower()))
+    old = json.load(open(OUT)) if os.path.exists(OUT) else {}
+    apply_ratings(real, fetch_ratings(), old.get("listings", []))
     check_listings(real)
     listings = list(real)
     demo = len(real) < MIN_REAL_BEFORE_SAMPLES_HIDE
@@ -299,7 +344,6 @@ def main():
         if name.startswith("rec") and name not in keep:
             os.remove(os.path.join(IMG, name))
     new = {"updated": datetime.date.today().isoformat(), "demo": demo, "real": len(real), "listings": listings}
-    old = json.load(open(OUT)) if os.path.exists(OUT) else {}
     if {k: v for k, v in old.items() if k != "updated"} == {k: v for k, v in new.items() if k != "updated"}:
         print(f"No change ({len(real)} live members).")
         return

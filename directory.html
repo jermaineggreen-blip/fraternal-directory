@@ -126,6 +126,8 @@ footer a{color:var(--primary)}
 .qform button.act{width:100%;margin-top:12px;cursor:pointer;font:inherit;font-weight:700}
 .qdone{background:#DCFCE7;color:#166534;border-radius:10px;padding:14px;font-size:14px;line-height:1.5;margin-top:18px}
 .tier.feat{background:var(--accent);color:var(--primary)}
+.rate{font-size:13px;margin-top:6px;color:#374151}.rate .rs{color:#CC9900;font-size:15px}.rate .rc{color:var(--muted)}
+.rstar{width:auto;margin:0;padding:2px 4px;border:0;background:none;font-size:34px;line-height:1;color:#D1D5DB;cursor:pointer}.rstar.on{color:#CC9900}.rstar:focus-visible{outline:2px solid var(--primary);border-radius:6px}
 .card[data-oc]{border-top:5px solid var(--oc)}.card[data-oc] .av{background:var(--oc);box-shadow:0 0 0 2px var(--oa)}.card[data-oc] .org.p{border-color:var(--oc);color:var(--oc)}
 .card.feat{border:2px solid var(--accent);box-shadow:0 4px 16px rgba(201,162,39,.18)}.card.feat[data-oc]{border-top:5px solid var(--oc)}
 .badges{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
@@ -259,6 +261,9 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const initials = l => ((l.first||'')[0]||'') + ((l.last||'')[0]||'');
 const QUOTE_WEBHOOK = 'https://hooks.zapier.com/hooks/catch/23900090/Cw3Qmoia8B6xDIsyo/';
+const RATE_WEBHOOK = 'https://hooks.zapier.com/hooks/catch/23900090/C6xdWnJ3xwjWFPIwz/';
+// Star rating line: shown from the first confirmed rating. Honest count, no rounding up.
+const ratingLine = l => (l.ratingCount > 0 && l.rating) ? `<div class="rate"><span class="rs" aria-hidden="true">&#9733;</span> <b>${Number(l.rating).toFixed(1)}</b> <span class="rc">(${l.ratingCount} rating${l.ratingCount === 1 ? '' : 's'})</span></div>` : '';
 const isBiz = l => !!((l.tier === 'Business' || l.tier === 'Featured') && l.business);
 // Elite look: Business Elite listings, or any listing Jermaine marked Elite (admin), Nov 27, 2026.
 const isFeat = l => !!((l.tier === 'Featured' && l.business) || (!l.sample && l.elite));
@@ -322,6 +327,7 @@ function card(l){
     </div>
     ${feat && l.bizPhoto ? `<img class="bizphoto" src="${esc(l.bizPhoto)}" alt="${esc(l.business)}" loading="lazy">` : ''}
     ${biz ? `<div class="biz bizrow">${l.logo ? `<img class="logo" src="${esc(l.logo)}" alt="" loading="lazy">` : ''}<div><b>${esc(l.business)}</b><span>${l.mobile ? 'Serves ' + esc(loc(l)) + ' area' : esc(loc(l))}</span></div></div>` : ''}
+    ${ratingLine(l)}
     ${l.discount ? '<div class="badges"><span class="bdg v">Member discount</span></div>' : ''}
     ${orgChips(l)}
   </button>`;
@@ -366,11 +372,12 @@ function open(id){
   if (biz) acts.push(`<button class="act" type="button" id="qBtn">Request a Quote</button>`);
   if (biz && l.website) acts.push(`<a class="act" href="${esc(l.website)}" target="_blank" rel="noopener">Website</a>`);
   if (!biz) acts.push(`<button class="act pri" type="button" id="qBtn">Want to hire ${esc(l.first)}? Let them know</button>`);
+  if (!l.sample) acts.push(`<button class="act" type="button" id="rBtn">&#9733; Rate ${esc(l.first)}</button>`);
   if (!l.sample) acts.push(`<button class="act" type="button" id="shBtn">Share this listing</button>`);
   $('sheet').innerHTML = `
     <button class="x" id="close" aria-label="Close">×</button>
     <div class="top">${avatar(l)}<div class="who"><h3 id="dName">${esc(l.first)} ${esc(l.last)}</h3><div class="t">${esc(l.title)}</div><div class="loc">${esc(l.category)}</div>
-      ${badges(l)}</div></div>
+      ${badges(l)}${ratingLine(l)}</div></div>
     ${biz && l.bizPhoto ? `<img class="bizphoto" src="${esc(l.bizPhoto)}" alt="${esc(l.business)}" loading="lazy">` : ''}
     ${biz ? `<div class="sec"><h4>Business</h4><div class="biz bizrow">${l.logo ? `<img class="logo" src="${esc(l.logo)}" alt="">` : ''}<div><b>${esc(l.business)}</b><span>${l.mobile ? 'Mobile · serves the ' + esc(loc(l)) + ' area' : esc(loc(l))}${l.phone ? ' · <span style="white-space:nowrap">' + esc(l.phone) + '</span>' : ''}</span></div></div></div>` : `<div class="sec"><h4>Location</h4><p>${esc(loc(l))}</p></div>`}
     ${l.discount ? `<div class="sec"><h4>Member discount</h4><p>${esc(l.discount)}</p></div>` : ''}
@@ -387,9 +394,10 @@ function open(id){
   document.body.style.overflow = 'hidden';
   $('close').onclick = close; $('close').focus();
   // The button you tap turns solid blue so it is clear which form is open (Jermaine, Dec 2, 2026).
-  const pick = b => { ['cBtn','qBtn'].forEach(id => { const x = $(id); if (x) x.classList.toggle('pri', x === b); }); };
+  const pick = b => { ['cBtn','qBtn','rBtn'].forEach(id => { const x = $(id); if (x) x.classList.toggle('pri', x === b); }); };
   const qb = $('qBtn'); if (qb) qb.onclick = () => { pick(qb); showQuote(l); };
   const cb = $('cBtn'); if (cb) cb.onclick = () => { pick(cb); showCall(l); };
+  const rb = $('rBtn'); if (rb) rb.onclick = () => { pick(rb); showRate(l); };
   const sb = $('shBtn'); if (sb) sb.onclick = () => {
     const old = $('shMenu'); if (old) { old.remove(); return; }
     const url = 'https://www.fraternalvocationaldirectory.com/r/' + encodeURIComponent(l.id);
@@ -485,6 +493,43 @@ function showQuote(l){
     } catch(e) {
       btn.disabled=false; btn.textContent=biz ? 'Send request' : 'Send message';
       err.textContent='Could not send. Check your connection and try again.'; err.hidden=false;
+    }
+  };
+}
+function showRate(l){
+  const host = $('qHost'); if (!host) return;
+  let stars = 0;
+  const who = isBiz(l) ? l.business : l.first + ' ' + l.last;
+  host.innerHTML = `<form class="qform" id="rForm" novalidate>
+    <h4>Rate ${esc(who)}</h4>
+    <p class="sub">For people who hired or worked with them. Pick 1 to 5 stars. Only the stars are shown: no name, no email, no comments. We email you a link to confirm, and the rating counts once you tap it.</p>
+    <div id="rStars" role="radiogroup" aria-label="Star rating" style="display:flex;gap:6px;margin:6px 0 2px">${[1,2,3,4,5].map(n => `<button type="button" class="rstar" data-n="${n}" role="radio" aria-checked="false" aria-label="${n} star${n>1?'s':''}">&#9733;</button>`).join('')}</div>
+    <label for="rName">Your name (kept private, optional)</label><input id="rName" autocomplete="name" maxlength="120">
+    <label for="rEmail">Your email (kept private) *</label><input id="rEmail" type="email" autocomplete="email" maxlength="200" required>
+    <label style="display:flex;gap:8px;align-items:flex-start;font-weight:600;margin-top:12px"><input id="rHired" type="checkbox" style="width:auto;margin-top:3px"> <span>I hired or worked with this member.</span></label>
+    <div class="hp" aria-hidden="true"><label>Website</label><input id="rHp" tabindex="-1" autocomplete="off"></div>
+    <div class="err" id="rErr" hidden></div>
+    <button class="act pri" type="submit" id="rSend">Send my rating</button>
+    <p class="note">One rating per person per member. Members cannot rate themselves. The Fraternal Vocational Directory does not verify or guarantee any rating or any member's work.</p>
+  </form>`;
+  const paint = () => host.querySelectorAll('.rstar').forEach(b => { const on = +b.dataset.n <= stars; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(+b.dataset.n === stars)); });
+  host.querySelectorAll('.rstar').forEach(b => b.onclick = () => { stars = +b.dataset.n; paint(); });
+  $('rForm').onsubmit = async ev => {
+    ev.preventDefault();
+    const name = $('rName').value.trim(), email = $('rEmail').value.trim();
+    const err = $('rErr'); err.hidden = true;
+    if (!stars) { err.textContent = 'Please tap a star rating from 1 to 5.'; err.hidden = false; return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { err.textContent = 'Please enter a valid email so we can send your confirmation link.'; err.hidden = false; return; }
+    if (!$('rHired').checked) { err.textContent = 'Please confirm that you hired or worked with this member.'; err.hidden = false; return; }
+    if (!/^rec[A-Za-z0-9]{14}$/.test(l.id)) { err.textContent = 'This is a sample listing, so ratings are turned off. They work on live listings.'; err.hidden = false; return; }
+    const btn = $('rSend'); btn.disabled = true; btn.textContent = 'Sending...';
+    try {
+      await fetch(RATE_WEBHOOK, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain'},
+        body: JSON.stringify({listingId:l.id, stars, name, email, hired:true, website_url:$('rHp').value})});
+      host.innerHTML = '<div class="qdone"><b>Almost done.</b><br>We emailed a confirmation link to ' + esc(email) + '. Tap it and your rating counts. <br><small>Not in your inbox? Check your spam or junk folder and mark it &ldquo;Not spam&rdquo;.</small></div>';
+    } catch(e) {
+      btn.disabled = false; btn.textContent = 'Send my rating';
+      err.textContent = 'Could not send. Check your connection and try again.'; err.hidden = false;
     }
   };
 }

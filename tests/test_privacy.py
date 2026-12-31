@@ -18,6 +18,7 @@ def rec(i, tier, biz):
 
 tmp = tempfile.mkdtemp()
 sync.OUT = os.path.join(tmp, "listings.json"); sync.IMG = os.path.join(tmp, "img"); sync.SAMPLES = "/nonexistent"
+sync.fetch_ratings = lambda: {}
 sync.fetch_active = lambda: [rec(1, "Member Listing ($25/yr)", False), rec(2, "Business Listing ($75/yr)", True),
                              rec(3, "Featured Business Listing ($99/yr)", True)]
 sync.main()
